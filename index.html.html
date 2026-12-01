@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Journal</title>
+<style>
+:root{--bg:#eef0ec;--panel:#f9faf7;--ink:#1b2a2f;--mute:#66767a;--line:#d3d9d3;--win:#0f6b6b;--loss:#b4443a;--brass:#a8832d}
+@media (prefers-color-scheme:dark){:root{--bg:#141b1d;--panel:#1b2427;--ink:#e4ebe8;--mute:#8da0a3;--line:#2c383b;--win:#4fb8ae;--loss:#e0705f;--brass:#d2ac55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
+h1{font-size:28px}h2{font-size:18px;margin-bottom:10px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:20px 24px 8px}
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:20px;padding:12px 24px 40px;max-width:1280px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px 14px 40px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:18px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);gap:3px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 8px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:7px 12px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.link{border:0;background:none;padding:2px 6px;color:var(--mute);text-decoration:underline}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg label{flex:1;flex-direction:row;justify-content:center;padding:7px;cursor:pointer;color:var(--ink);font-size:14px}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid var(--line);border-radius:6px;background:var(--panel);margin-bottom:18px}
+.stat{padding:12px 14px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:600 22px "Iowan Old Style",Georgia,serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--mute)}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+canvas{width:100%;height:230px;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
+th{font-weight:500;color:var(--mute);font-size:12.5px}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.thumb{width:44px;height:30px;object-fit:cover;border-radius:3px;cursor:zoom-in;border:1px solid var(--line)}
+.empty{color:var(--mute);padding:18px 4px}
+.note{white-space:normal;max-width:260px;color:var(--mute);font-size:13px}
+dialog{border:0;border-radius:6px;padding:8px;max-width:92vw;background:var(--panel)}
+dialog img{max-width:88vw;max-height:84vh;display:block}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+#prev{max-width:100%;max-height:120px;border-radius:4px;margin-top:6px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+.authbox{max-width:380px;margin:12vh auto 0}
+.authbox form{grid-template-columns:1fr}
+#aErr{color:var(--loss);margin:0;min-height:1.2em;font-size:13px}
+.authbox .note{margin:12px 0 0}
+#who{color:var(--mute);align-self:center}
+</style>
+</head>
+<body>
+<section id="auth" hidden>
+  <div class="panel authbox">
+    <h1>Trade journal</h1>
+    <h2 id="aTitle" style="margin-top:14px">Sign in</h2>
+    <form id="authForm">
+      <label>Username<input id="aUser" autocomplete="username" required></label>
+      <label>Password<input id="aPw" type="password" autocomplete="current-password" required></label>
+      <label id="aPw2L" hidden>Confirm password<input id="aPw2" type="password" autocomplete="new-password"></label>
+      <p id="aErr" role="alert"></p>
+      <button class="primary" id="aGo" type="submit">Sign in</button>
+      <button class="link" id="aSwitch" type="button"></button>
+    </form>
+    <p class="note">Accounts live in this browser only. Each account keeps its own trades, and there is no password recovery.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header>
+  <h1>Trade journal</h1>
+  <div class="row">
+    <span id="who"></span>
+    <button id="logout">Log out</button>
+    <button id="exCsv">Export CSV</button>
+    <button id="exJson">Back up</button>
+    <button id="imBtn">Restore</button>
+    <input type="file" id="imFile" accept=".json" hidden>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside>
+    <div class="panel">
+      <h2 id="formTitle">Log a trade</h2>
+      <form id="f">
+        <label>Date<input type="date" id="date" required></label>
+        <label>Symbol<input id="symbol" value="XAUUSD" required></label>
+        <div class="seg full">
+          <label><input type="radio" name="dir" value="long" checked>Long</label>
+          <label><input type="radio" name="dir" value="short">Short</label>
+        </div>
+        <label>Entry<input type="number" step="any" id="entry" required></label>
+        <label>Exit<input type="number" step="any" id="exit" required></label>
+        <label>Stop loss<input type="number" step="any" id="sl"></label>
+        <label>Size (units)<input type="number" step="any" id="size" value="1" required></label>
+        <label>Fees<input type="number" step="any" id="fees" value="0"></label>
+        <label>Setup<input id="setup" list="setups" placeholder="e.g. LVN retest"></label>
+        <datalist id="setups"></datalist>
+        <label class="full">Notes<textarea id="notes" placeholder="What did you see, and what would you change?"></textarea></label>
+        <label class="full">Screenshot (choose a file or paste with Ctrl+V)
+          <input type="file" id="img" accept="image/*">
+          <img id="prev" alt="" hidden>
+        </label>
+        <div class="row full">
+          <button class="primary" type="submit" id="saveBtn">Save trade</button>
+          <button type="button" id="cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="panel"><h2>Equity curve</h2><canvas id="chart"></canvas></div>
+    <div class="panel"><h2>By setup</h2><div class="scroll" id="bySetup"></div></div>
+    <div class="panel"><h2>Trades</h2><div class="scroll" id="list"></div></div>
+  </main>
+</div>
+
+</div>
+
+<dialog id="dlg"><img id="big" alt="Trade screenshot"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let trades=[],editing=null,img=null;
+
+/* ---------- storage (IndexedDB) ---------- */
+const openDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('trade-journal',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const kvGet=async k=>{try{const db=await openDb();return await new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)})}catch(e){return undefined}};
+const kvSet=async(k,v)=>{try{const db=await openDb();await new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});return true}catch(e){return false}};
+const kvDel=async k=>{try{const db=await openDb();await new Promise(ok=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=ok;tx.onerror=ok})}catch(e){}};
+let user=null;
+async function load(){return(await kvGet('trades:'+user))||[]}
+async function save(){if(!await kvSet('trades:'+user,trades))toast('Could not save to this browser')}
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>(n<0?'-':'')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const cls=n=>n>0?'pos':n<0?'neg':'';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+function calc(t){
+  const d=t.dir==='long'?t.exit-t.entry:t.entry-t.exit;
+  const risk=t.sl?Math.abs(t.entry-t.sl):0;
+  return{pnl:d*t.size-(t.fees||0),r:risk?d/risk:null};
+}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(file)})}
+async function setImg(file){if(!file)return;img=await shrink(file);$('#prev').src=img;$('#prev').hidden=false}
+
+/* ---------- stats ---------- */
+function stats(){
+  const s=[...trades].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).map(t=>({...t,...calc(t)}));
+  const n=s.length;
+  const wins=s.filter(t=>t.pnl>0),losses=s.filter(t=>t.pnl<0);
+  const net=s.reduce((a,t)=>a+t.pnl,0);
+  const gp=wins.reduce((a,t)=>a+t.pnl,0),gl=Math.abs(losses.reduce((a,t)=>a+t.pnl,0));
+  const rs=s.filter(t=>t.r!==null);
+  let eq=0,peak=0,dd=0;const curve=[0];
+  s.forEach(t=>{eq+=t.pnl;curve.push(eq);peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)});
+  return{s,n,net,wr:n?wins.length/n:0,pf:gl?gp/gl:(gp?Infinity:0),avgR:rs.length?rs.reduce((a,t)=>a+t.r,0)/rs.length:null,exp:n?net/n:0,dd,curve};
+}
+
+/* ---------- render ---------- */
+function render(){
+  const st=stats();
+  const box=(v,l,c='')=>`<div class="stat"><b class="${c}">${v}</b><span>${l}</span></div>`;
+  $('#stats').innerHTML=
+    box(fmt(st.net),'Net P&L',cls(st.net))+box(st.n,'Trades')+
+    box(st.n?(st.wr*100).toFixed(0)+'%':'–','Win rate')+
+    box(st.avgR===null?'–':fmt(st.avgR)+'R','Average R')+
+    box(st.pf===Infinity?'∞':st.n?fmt(st.pf):'–','Profit factor')+
+    box(fmt(st.exp),'Per trade',cls(st.exp))+
+    box(fmt(-st.dd),'Max drawdown',st.dd?'neg':'');
+
+  // setups
+  const g={};st.s.forEach(t=>{const k=t.setup||'(none)';(g[k]=g[k]||[]).push(t)});
+  const keys=Object.keys(g).sort((a,b)=>g[b].reduce((x,t)=>x+t.pnl,0)-g[a].reduce((x,t)=>x+t.pnl,0));
+  $('#bySetup').innerHTML=keys.length?`<table><tr><th>Setup</th><th class="n">Trades</th><th class="n">Win rate</th><th class="n">Net P&L</th></tr>${keys.map(k=>{
+    const a=g[k],net=a.reduce((x,t)=>x+t.pnl,0);
+    return`<tr><td>${esc(k)}</td><td class="n">${a.length}</td><td class="n">${(a.filter(t=>t.pnl>0).length/a.length*100).toFixed(0)}%</td><td class="n ${cls(net)}">${fmt(net)}</td></tr>`}).join('')}</table>`:'<div class="empty">Tag trades with a setup to compare them here.</div>';
+  $('#setups').innerHTML=Object.keys(g).filter(k=>k!=='(none)').map(k=>`<option value="${esc(k)}">`).join('');
+
+  // trades
+  const rows=[...st.s].reverse();
+  $('#list').innerHTML=rows.length?`<table><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">R</th><th class="n">P&L</th><th>Setup</th><th>Shot</th><th>Notes</th><th></th></tr>${rows.map(t=>`<tr>
+    <td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td>${t.dir}</td>
+    <td class="n">${fmt(t.entry)}</td><td class="n">${fmt(t.exit)}</td>
+    <td class="n">${t.r===null?'–':fmt(t.r)}</td><td class="n ${cls(t.pnl)}">${fmt(t.pnl)}</td>
+    <td>${esc(t.setup)}</td>
+    <td>${t.img?`<img class="thumb" src="${t.img}" data-id="${t.id}" alt="Screenshot">`:''}</td>
+    <td class="note">${esc(t.notes)}</td>
+    <td><button class="link" data-edit="${t.id}">Edit</button><button class="link" data-del="${t.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="empty">No trades yet. Log your first one on the left.</div>';
+
+  drawChart(st.curve);
+}
+
+function drawChart(c){
+  const cv=$('#chart'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
+  const pad={l:56,r:12,t:10,b:20};
+  const min=Math.min(0,...c),max=Math.max(0,...c),span=(max-min)||1;
+  const X=i=>pad.l+(c.length>1?i/(c.length-1):0)*(w-pad.l-pad.r);
+  const Y=v=>pad.t+(1-(v-min)/span)*(h-pad.t-pad.b);
+  x.font='12px ui-sans-serif,system-ui,sans-serif';x.fillStyle=col('--mute');x.strokeStyle=col('--line');x.textAlign='right';
+  for(let i=0;i<=4;i++){const v=min+span*i/4,y=Y(v);x.beginPath();x.moveTo(pad.l,y);x.lineTo(w-pad.r,y);x.stroke();x.fillText(fmt(v,0),pad.l-6,y+4)}
+  x.strokeStyle=col('--mute');x.setLineDash([4,4]);x.beginPath();x.moveTo(pad.l,Y(0));x.lineTo(w-pad.r,Y(0));x.stroke();x.setLineDash([]);
+  if(c.length<2){x.textAlign='center';x.fillText('Log a trade to start the curve',w/2,h/2);return}
+  const up=c[c.length-1]>=0,line=col(up?'--win':'--loss');
+  x.beginPath();c.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
+  x.strokeStyle=line;x.lineWidth=2;x.stroke();
+  x.lineTo(X(c.length-1),Y(0));x.lineTo(X(0),Y(0));x.closePath();x.globalAlpha=.12;x.fillStyle=line;x.fill();x.globalAlpha=1;
+}
+
+/* ---------- form ---------- */
+function reset(){
+  editing=null;img=null;$('#f').reset();
+  $('#date').value=new Date().toISOString().slice(0,10);
+  $('#prev').hidden=true;$('#cancel').hidden=true;
+  $('#formTitle').textContent='Log a trade';$('#saveBtn').textContent='Save trade';
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const t={id:editing||Date.now(),date:$('#date').value,symbol:$('#symbol').value.trim().toUpperCase(),
+    dir:document.querySelector('[name=dir]:checked').value,
+    entry:+$('#entry').value,exit:+$('#exit').value,sl:$('#sl').value?+$('#sl').value:null,
+    size:+$('#size').value,fees:+$('#fees').value||0,setup:$('#setup').value.trim(),notes:$('#notes').value.trim(),img};
+  trades=editing?trades.map(o=>o.id===editing?t:o):[...trades,t];
+  await save();const was=editing;reset();render();toast(was?'Trade updated':'Trade saved');
+});
+$('#cancel').onclick=reset;
+$('#img').onchange=e=>setImg(e.target.files[0]);
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){setImg(it.getAsFile());toast('Screenshot pasted')}});
+
+$('#list').addEventListener('click',async e=>{
+  const d=e.target.dataset;
+  if(d.del&&confirm('Delete this trade?')){trades=trades.filter(t=>t.id!=d.del);await save();render()}
+  if(d.edit){
+    const t=trades.find(t=>t.id==d.edit);editing=t.id;img=t.img||null;
+    $('#date').value=t.date;$('#symbol').value=t.symbol;
+    document.querySelector(`[name=dir][value=${t.dir}]`).checked=true;
+    $('#entry').value=t.entry;$('#exit').value=t.exit;$('#sl').value=t.sl??'';
+    $('#size').value=t.size;$('#fees').value=t.fees;$('#setup').value=t.setup;$('#notes').value=t.notes;
+    $('#prev').src=img||'';$('#prev').hidden=!img;
+    $('#cancel').hidden=false;$('#formTitle').textContent='Edit trade';$('#saveBtn').textContent='Update trade';
+    scrollTo({top:0,behavior:'smooth'});
+  }
+  if(e.target.classList.contains('thumb')){$('#big').src=e.target.src;$('#dlg').showModal()}
+});
+$('#dlg').addEventListener('click',()=>$('#dlg').close());
+
+/* ---------- export / import ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('#exJson').onclick=()=>download('trade-journal-backup.json',JSON.stringify(trades),'application/json');
+$('#exCsv').onclick=()=>{
+  const h=['date','symbol','side','entry','exit','stop','size','fees','pnl','r','setup','notes'];
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=stats().s.map(t=>[t.date,t.symbol,t.dir,t.entry,t.exit,t.sl??'',t.size,t.fees,t.pnl.toFixed(2),t.r===null?'':t.r.toFixed(2),t.setup,t.notes].map(q).join(','));
+  download('trades.csv',[h.join(','),...rows].join('\n'),'text/csv');
+};
+$('#imBtn').onclick=()=>$('#imFile').click();
+$('#imFile').onchange=async e=>{
+  try{const data=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(data))throw 0;
+    if(confirm(`Replace current journal with ${data.length} trades from the backup?`)){trades=data;await save();render();toast('Backup restored')}
+  }catch(err){toast('That file is not a valid backup')}
+  e.target.value='';
+};
+
+/* ---------- accounts ---------- */
+const enc=new TextEncoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPw(pw,salt){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));
+}
+let mode='in';
+const authErr=m=>{$('#aErr').textContent=m};
+function setMode(m){
+  mode=m;authErr('');
+  $('#aTitle').textContent=m==='in'?'Sign in':'Create account';
+  $('#aGo').textContent=m==='in'?'Sign in':'Create account';
+  $('#aSwitch').textContent=m==='in'?'New here? Create an account':'Already have an account? Sign in';
+  $('#aPw2L').hidden=m==='in';
+  $('#aPw').autocomplete=m==='in'?'current-password':'new-password';
+}
+function showAuth(){
+  user=null;trades=[];$('#app').hidden=true;$('#auth').hidden=false;
+  $('#authForm').reset();setMode('in');$('#aUser').focus();
+}
+async function enter(name){
+  user=name;sessionStorage.setItem('tj-user',name);
+  $('#auth').hidden=true;$('#app').hidden=false;$('#who').textContent=name;
+  trades=await load();reset();render();
+}
+$('#aSwitch').onclick=()=>setMode(mode==='in'?'up':'in');
+$('#logout').onclick=()=>{sessionStorage.removeItem('tj-user');showAuth()};
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();authErr('');
+  if(!crypto.subtle)return authErr('Sign-in needs https or a local file. Open the page from GitHub Pages or from your computer.');
+  const name=$('#aUser').value.trim().toLowerCase(),pw=$('#aPw').value;
+  const users=(await kvGet('users'))||{};
+  if(mode==='up'){
+    if(!/^[a-z0-9_.-]{3,20}$/.test(name))return authErr('Username: 3 to 20 letters, numbers, dot, dash or underscore.');
+    if(pw.length<8)return authErr('Password must be at least 8 characters.');
+    if(pw!==$('#aPw2').value)return authErr('The two passwords do not match.');
+    if(users[name])return authErr('That username is taken. Pick another one.');
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const firstAccount=!Object.keys(users).length;
+    users[name]={salt:b64(salt),hash:await hashPw(pw,salt)};
+    if(!await kvSet('users',users))return authErr('Could not save the account in this browser.');
+    const old=firstAccount?await kvGet('trades'):null;  // trades logged before accounts existed
+    if(old&&old.length){await kvSet('trades:'+name,old);await kvDel('trades')}
+  }else{
+    const u=users[name];
+    if(!u||await hashPw(pw,unb64(u.salt))!==u.hash)return authErr('Wrong username or password.');
+  }
+  enter(name);
+});
+
+/* ---------- init ---------- */
+addEventListener('resize',()=>{if(user)drawChart(stats().curve)});
+(async()=>{
+  const users=(await kvGet('users'))||{},s=sessionStorage.getItem('tj-user');
+  if(s&&users[s])enter(s);else{showAuth();if(!Object.keys(users).length)setMode('up')}
+})();
+</script>
+</body>
+</html>
