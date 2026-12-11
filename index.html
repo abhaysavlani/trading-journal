@@ -4,65 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trade Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef0ec;--panel:#f9faf7;--ink:#1b2a2f;--mute:#66767a;--line:#d3d9d3;--win:#0f6b6b;--loss:#b4443a;--brass:#a8832d}
-@media (prefers-color-scheme:dark){:root{--bg:#141b1d;--panel:#1b2427;--ink:#e4ebe8;--mute:#8da0a3;--line:#2c383b;--win:#4fb8ae;--loss:#e0705f;--brass:#d2ac55}}
+:root{--bg:#f3f1ec;--panel:#fffefb;--panel2:#f7f5ef;--ink:#17211f;--mute:#6b7773;--line:#e3dfd5;--win:#0b7a6e;--loss:#c2412f;--brass:#b8892b;--glow:rgba(184,137,43,.13);--shadow:0 1px 2px rgba(20,30,28,.05),0 10px 26px -14px rgba(20,30,28,.16);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1113;--panel:#121a1d;--panel2:#0e1517;--ink:#e8efec;--mute:#7f9296;--line:#1f2b2f;--win:#3fd0b8;--loss:#ff7a66;--brass:#e0b45a;--glow:rgba(224,180,90,.11);--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 30px -16px rgba(0,0,0,.8)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-h1,h2{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
-h1{font-size:28px}h2{font-size:18px;margin-bottom:10px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:20px 24px 8px}
-.wrap{display:grid;grid-template-columns:330px 1fr;gap:20px;padding:12px 24px 40px;max-width:1280px;margin:auto}
-@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px 14px 40px}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:18px}
-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-form .full{grid-column:1/-1}
-label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);gap:3px}
-input,select,textarea,button{font:inherit;color:var(--ink)}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 8px;width:100%}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
-textarea{resize:vertical;min-height:64px}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:7px 12px}
-button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-button.link{border:0;background:none;padding:2px 6px;color:var(--mute);text-decoration:underline}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg label{flex:1;flex-direction:row;justify-content:center;padding:7px;cursor:pointer;color:var(--ink);font-size:14px}
-.seg input{display:none}
-.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid var(--line);border-radius:6px;background:var(--panel);margin-bottom:18px}
-.stat{padding:12px 14px;border-right:1px solid var(--line)}
-.stat:last-child{border-right:0}
-.stat b{display:block;font:600 22px "Iowan Old Style",Georgia,serif;font-variant-numeric:tabular-nums}
-.stat span{font-size:12.5px;color:var(--mute)}
-.pos{color:var(--win)}.neg{color:var(--loss)}
-canvas{width:100%;height:230px;display:block}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
-th{font-weight:500;color:var(--mute);font-size:12.5px}
-td.n,th.n{text-align:right}
-.scroll{overflow-x:auto}
-.thumb{width:44px;height:30px;object-fit:cover;border-radius:3px;cursor:zoom-in;border:1px solid var(--line)}
-.empty{color:var(--mute);padding:18px 4px}
-.note{white-space:normal;max-width:260px;color:var(--mute);font-size:13px}
-dialog{border:0;border-radius:6px;padding:8px;max-width:92vw;background:var(--panel)}
-dialog img{max-width:88vw;max-height:84vh;display:block}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-#prev{max-width:100%;max-height:120px;border-radius:4px;margin-top:6px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.on{opacity:1}
 [hidden]{display:none!important}
-.authbox{max-width:380px;margin:12vh auto 0}
+body{margin:0;min-height:100vh;color:var(--ink);font:14.5px/1.5 Manrope,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 420px at 88% -80px,var(--glow),transparent 70%),radial-gradient(700px 380px at -5% 0,rgba(63,208,184,.06),transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2{margin:0}
+h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--brass);margin-left:4px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(140deg,var(--brass),var(--win));display:grid;place-items:center}
+.logo::before{content:"";width:9px;height:9px;border-left:2.5px solid var(--bg);border-top:2.5px solid var(--bg);transform:rotate(45deg) translate(1px,1px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 28px;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header button{padding:7px 12px;font-weight:500}
+#who{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-weight:600;font-size:13px}
+#who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--win);margin-right:8px}
+.wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;padding:22px 28px 56px;max-width:1360px;margin:auto;align-items:start}
+aside{position:sticky;top:82px}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;padding:16px 14px 48px}aside{position:static}header{padding:12px 14px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.panel>h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:600;margin-bottom:12px}
+aside .panel>h2{font-size:17px;text-transform:none;letter-spacing:-.01em;color:var(--ink);font-weight:700;margin-bottom:14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+form .full{grid-column:1/-1}
+.sub{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--brass);font-weight:700;padding-top:8px;border-top:1px dashed var(--line)}
+.sub:first-child{border:0;padding-top:0}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:500;color:var(--mute)}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;transition:border-color .15s,box-shadow .15s}
+input[type=number]{font-family:var(--mono);font-size:13.5px}
+input:hover,textarea:hover{border-color:color-mix(in srgb,var(--mute) 45%,var(--line))}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:0;border-color:var(--brass);box-shadow:0 0 0 3px var(--glow)}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+textarea{resize:vertical;min-height:70px}
+input[type=file]{padding:14px;border:1.5px dashed var(--line);background:transparent;cursor:pointer;font-size:12.5px;color:var(--mute)}
+input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:7px;padding:6px 10px;background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
+#prev{max-width:100%;max-height:130px;border-radius:9px;margin-top:8px;border:1px solid var(--line)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 13px;font-weight:600;font-size:13px;transition:transform .08s,border-color .15s,filter .15s}
+button:hover{border-color:var(--mute)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,var(--brass),color-mix(in srgb,var(--brass) 78%,#000));color:#1a1405;border-color:transparent;padding:11px 14px}
+button.primary:hover{filter:brightness(1.08)}
+button.link{border:0;background:none;padding:2px 6px;color:var(--mute);font-weight:500}
+button.link:hover{color:var(--ink);text-decoration:underline}
+button.link[data-del]:hover{color:var(--loss)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.seg label{flex-direction:row;justify-content:center;padding:8px;border-radius:7px;cursor:pointer;color:var(--mute);font-weight:700;font-size:13.5px;transition:.15s}
+.seg input{display:none}
+.seg label:has(input[value=long]:checked){background:var(--win);color:#04130f}
+.seg label:has(input[value=short]:checked){background:var(--loss);color:#1a0603}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{display:flex;flex-direction:column-reverse;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat:first-child{grid-column:span 2;background:linear-gradient(135deg,var(--panel),var(--panel2));border-color:color-mix(in srgb,var(--brass) 38%,var(--line))}
+.stat:first-child b{font-size:34px}
+.stat b{font:600 22px/1.1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:600}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+canvas{width:100%;height:260px;display:block}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+td{font-size:13.5px}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+tr:not(:first-child):hover td{background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.tag,.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;text-transform:capitalize}
+.tag.long{background:color-mix(in srgb,var(--win) 16%,transparent);color:var(--win)}
+.tag.short{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
+.chip{background:var(--panel2);border:1px solid var(--line);font-weight:500}
+.thumb{width:52px;height:34px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid var(--line);transition:transform .15s}
+.thumb:hover{transform:scale(1.08)}
+.note{white-space:normal;max-width:240px;color:var(--mute);font-size:12.5px}
+.empty{color:var(--mute);padding:26px;text-align:center;border:1.5px dashed var(--line);border-radius:12px}
+.authbox{max-width:400px;margin:11vh auto 0;padding:28px}
 .authbox form{grid-template-columns:1fr}
+.authbox h2{font-size:22px;text-transform:none;letter-spacing:-.02em;color:var(--ink);margin:22px 0 14px!important;font-weight:700}
 #aErr{color:var(--loss);margin:0;min-height:1.2em;font-size:13px}
-.authbox .note{margin:12px 0 0}
-#who{color:var(--mute);align-self:center}
+.authbox .note{margin:16px 0 0;font-size:12px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:8px;max-width:92vw;background:var(--panel)}
+dialog img{max-width:88vw;max-height:84vh;display:block;border-radius:8px}
+dialog::backdrop{background:rgba(5,10,12,.72);backdrop-filter:blur(3px)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:22px 16px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(10px)}
+.add{width:100%}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--mute);font-weight:600;padding:10px 12px;border-radius:10px}
+.nav button:hover{background:var(--panel2);color:var(--ink)}
+.nav button.on{background:color-mix(in srgb,var(--brass) 16%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--brass)}
+.nav svg{width:18px;height:18px;flex:none}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.side-foot button{text-align:left;font-weight:500;color:var(--mute);border-color:transparent;background:none}
+.side-foot button:hover{color:var(--ink);background:var(--panel2)}
+.side-foot #who{align-self:flex-start;margin-bottom:8px}
+.content{padding:30px 34px 60px;max-width:1180px;width:100%;margin:0 auto}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.vh h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.vh p{margin:4px 0 0;color:var(--mute)}
+.vh input{max-width:320px}
+.panel>h3{margin:0 0 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.grid2 .panel{margin:0}
+.bar{display:grid;grid-template-columns:96px 1fr 96px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.bar small{color:var(--mute);margin-left:4px}
+.bar .t{height:10px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}
+.bar .t i{position:absolute;top:0;bottom:0;left:0;border-radius:6px}
+.bar .v{text-align:right;font-family:var(--mono);font-size:12.5px}
+.between{justify-content:space-between}
+#formTitle{font-size:18px;font-weight:700;letter-spacing:-.01em}
+#formDlg{color:var(--ink);padding:0;width:min(520px,94vw);max-height:92vh;overflow:auto;border-radius:16px}
+#formDlg .panel{margin:0;border:0;box-shadow:none;background:transparent}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.nav{flex-direction:row}.side-foot{margin:0;flex-direction:row;flex-wrap:wrap}.add{width:auto}.content{padding:18px 14px 48px}}
 </style>
 </head>
 <body>
 <section id="auth" hidden>
   <div class="panel authbox">
-    <h1>Trade journal</h1>
+    <div class="brand"><span class="logo"></span><h1>Trade<em>Journal</em></h1></div>
     <h2 id="aTitle" style="margin-top:14px">Sign in</h2>
     <form id="authForm">
       <label>Username<input id="aUser" autocomplete="username" required></label>
@@ -77,35 +144,65 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </section>
 
 <div id="app" hidden>
-<header>
-  <h1>Trade journal</h1>
-  <div class="row">
-    <span id="who"></span>
-    <button id="logout">Log out</button>
-    <button id="exCsv">Export CSV</button>
-    <button id="exJson">Back up</button>
-    <button id="imBtn">Restore</button>
-    <input type="file" id="imFile" accept=".json" hidden>
-  </div>
-</header>
-
-<div class="wrap">
-  <aside>
-    <div class="panel">
-      <h2 id="formTitle">Log a trade</h2>
-      <form id="f">
+<div class="shell">
+  <nav class="side">
+    <div class="brand"><span class="logo"></span><h1>Trade<em>Journal</em></h1></div>
+    <button class="primary add" id="addBtn" type="button">+ Log trade</button>
+    <div class="nav" id="nav">
+      <button type="button" data-v="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+      <button type="button" data-v="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trades</button>
+      <button type="button" data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
+    </div>
+    <div class="side-foot">
+      <span id="who"></span>
+      <button id="exCsv" type="button">Export CSV</button>
+      <button id="exJson" type="button">Back up</button>
+      <button id="imBtn" type="button">Restore</button>
+      <input type="file" id="imFile" accept=".json" hidden>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </nav>
+  <main class="content">
+    <section class="view" id="v-dash">
+      <div class="vh"><div><h2>Dashboard</h2><p>How your account is doing</p></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="panel"><h3>Equity curve</h3><canvas id="chart"></canvas></div>
+      <div class="panel"><h3>Recent trades</h3><div class="scroll" id="recent"></div></div>
+    </section>
+    <section class="view" id="v-trades" hidden>
+      <div class="vh"><div><h2>Trades</h2><p>Every trade you have logged</p></div><input id="q" placeholder="Search symbol, setup or notes"></div>
+      <div class="panel"><div class="scroll" id="list"></div></div>
+    </section>
+    <section class="view" id="v-ana" hidden>
+      <div class="vh"><div><h2>Analytics</h2><p>Find out what is working</p></div></div>
+      <div class="panel"><h3>By setup</h3><div class="scroll" id="bySetup"></div></div>
+      <div class="grid2">
+        <div class="panel"><h3>By weekday</h3><div id="byDay"></div></div>
+        <div class="panel"><h3>Long vs short</h3><div id="bySide"></div></div>
+        <div class="panel"><h3>By symbol</h3><div id="bySym"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<dialog id="formDlg"><div class="panel">
+  <div class="row between" style="margin-bottom:14px"><h2 id="formTitle">Log a trade</h2><button type="button" class="link" id="closeForm">Close</button></div>
+  <form id="f">
+        <div class="sub full">Trade</div>
         <label>Date<input type="date" id="date" required></label>
         <label>Symbol<input id="symbol" value="XAUUSD" required></label>
         <div class="seg full">
           <label><input type="radio" name="dir" value="long" checked>Long</label>
           <label><input type="radio" name="dir" value="short">Short</label>
         </div>
+        <div class="sub full">Prices</div>
         <label>Entry<input type="number" step="any" id="entry" required></label>
         <label>Exit<input type="number" step="any" id="exit" required></label>
         <label>Stop loss<input type="number" step="any" id="sl"></label>
         <label>Size (units)<input type="number" step="any" id="size" value="1" required></label>
         <label>Fees<input type="number" step="any" id="fees" value="0"></label>
-        <label>Setup<input id="setup" list="setups" placeholder="e.g. LVN retest"></label>
+        <div class="sub full">Context</div>
+        <label class="full">Setup<input id="setup" list="setups" placeholder="e.g. LVN retest"></label>
         <datalist id="setups"></datalist>
         <label class="full">Notes<textarea id="notes" placeholder="What did you see, and what would you change?"></textarea></label>
         <label class="full">Screenshot (choose a file or paste with Ctrl+V)
@@ -117,18 +214,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <button type="button" id="cancel" hidden>Cancel edit</button>
         </div>
       </form>
-    </div>
-  </aside>
-
-  <main>
-    <div class="stats" id="stats"></div>
-    <div class="panel"><h2>Equity curve</h2><canvas id="chart"></canvas></div>
-    <div class="panel"><h2>By setup</h2><div class="scroll" id="bySetup"></div></div>
-    <div class="panel"><h2>Trades</h2><div class="scroll" id="list"></div></div>
-  </main>
-</div>
-
-</div>
+</div></dialog>
 
 <dialog id="dlg"><img id="big" alt="Trade screenshot"></dialog>
 <div id="toast" role="status"></div>
@@ -193,22 +279,32 @@ function render(){
   $('#setups').innerHTML=Object.keys(g).filter(k=>k!=='(none)').map(k=>`<option value="${esc(k)}">`).join('');
 
   // trades
-  const rows=[...st.s].reverse();
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=[...st.s].reverse().filter(t=>!q||(t.symbol+' '+t.setup+' '+t.notes).toLowerCase().includes(q));
   $('#list').innerHTML=rows.length?`<table><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">R</th><th class="n">P&L</th><th>Setup</th><th>Shot</th><th>Notes</th><th></th></tr>${rows.map(t=>`<tr>
-    <td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td>${t.dir}</td>
+    <td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td><span class="tag ${t.dir}">${t.dir}</span></td>
     <td class="n">${fmt(t.entry)}</td><td class="n">${fmt(t.exit)}</td>
     <td class="n">${t.r===null?'–':fmt(t.r)}</td><td class="n ${cls(t.pnl)}">${fmt(t.pnl)}</td>
-    <td>${esc(t.setup)}</td>
+    <td>${t.setup?`<span class="chip">${esc(t.setup)}</span>`:''}</td>
     <td>${t.img?`<img class="thumb" src="${t.img}" data-id="${t.id}" alt="Screenshot">`:''}</td>
     <td class="note">${esc(t.notes)}</td>
-    <td><button class="link" data-edit="${t.id}">Edit</button><button class="link" data-del="${t.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="empty">No trades yet. Log your first one on the left.</div>';
+    <td><button class="link" data-edit="${t.id}">Edit</button><button class="link" data-del="${t.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="empty">No trades yet, or none match your search. Click Log trade to add one.</div>';
 
+  const last=[...st.s].reverse().slice(0,6);
+  $('#recent').innerHTML=last.length?`<table>${last.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td><span class="tag ${t.dir}">${t.dir}</span></td><td class="n ${cls(t.pnl)}">${fmt(t.pnl)}</td></tr>`).join('')}</table>`:'<div class="empty">Your latest trades will show up here.</div>';
+  const bars=(id,g)=>{const ks=Object.keys(g),mx=Math.max(1,...ks.map(k=>Math.abs(g[k].reduce((a,t)=>a+t.pnl,0))));
+    $(id).innerHTML=ks.length?ks.map(k=>{const a=g[k],net=a.reduce((x,t)=>x+t.pnl,0);return`<div class="bar"><span>${esc(k)}<small>${a.length}</small></span><div class="t"><i style="width:${Math.abs(net)/mx*100}%;background:var(--${net>=0?'win':'loss'})"></i></div><span class="v ${cls(net)}">${fmt(net)}</span></div>`}).join(''):'<div class="empty">No data yet.</div>'};
+  const by=f=>{const g={};st.s.forEach(t=>{const k=f(t);(g[k]=g[k]||[]).push(t)});return g};
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dg=by(t=>days[new Date(t.date+'T00:00:00').getDay()]);
+  bars('#byDay',Object.fromEntries(days.filter(d=>dg[d]).map(d=>[d,dg[d]])));
+  bars('#bySide',by(t=>t.dir));
+  bars('#bySym',by(t=>t.symbol));
   drawChart(st.curve);
 }
 
 function drawChart(c){
   const cv=$('#chart'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
-  cv.width=w*dpr;cv.height=h*dpr;
+  if(!w)return;cv.width=w*dpr;cv.height=h*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
   const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
   const pad={l:56,r:12,t:10,b:20};
@@ -239,11 +335,11 @@ $('#f').addEventListener('submit',async e=>{
     entry:+$('#entry').value,exit:+$('#exit').value,sl:$('#sl').value?+$('#sl').value:null,
     size:+$('#size').value,fees:+$('#fees').value||0,setup:$('#setup').value.trim(),notes:$('#notes').value.trim(),img};
   trades=editing?trades.map(o=>o.id===editing?t:o):[...trades,t];
-  await save();const was=editing;reset();render();toast(was?'Trade updated':'Trade saved');
+  await save();const was=editing;reset();$('#formDlg').close();render();toast(was?'Trade updated':'Trade saved');
 });
-$('#cancel').onclick=reset;
+$('#cancel').onclick=()=>$('#formDlg').close();
 $('#img').onchange=e=>setImg(e.target.files[0]);
-document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){setImg(it.getAsFile());toast('Screenshot pasted')}});
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it&&$('#formDlg').open){setImg(it.getAsFile());toast('Screenshot pasted')}});
 
 $('#list').addEventListener('click',async e=>{
   const d=e.target.dataset;
@@ -256,7 +352,7 @@ $('#list').addEventListener('click',async e=>{
     $('#size').value=t.size;$('#fees').value=t.fees;$('#setup').value=t.setup;$('#notes').value=t.notes;
     $('#prev').src=img||'';$('#prev').hidden=!img;
     $('#cancel').hidden=false;$('#formTitle').textContent='Edit trade';$('#saveBtn').textContent='Update trade';
-    scrollTo({top:0,behavior:'smooth'});
+    openForm();
   }
   if(e.target.classList.contains('thumb')){$('#big').src=e.target.src;$('#dlg').showModal()}
 });
@@ -279,6 +375,21 @@ $('#imFile').onchange=async e=>{
   }catch(err){toast('That file is not a valid backup')}
   e.target.value='';
 };
+
+/* ---------- views ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  sessionStorage.setItem('tj-view',v);
+  if(v==='dash')drawChart(stats().curve);
+  scrollTo(0,0);
+}
+const openForm=()=>$('#formDlg').showModal();
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('#addBtn').onclick=()=>{reset();openForm()};
+$('#closeForm').onclick=()=>$('#formDlg').close();
+$('#formDlg').addEventListener('close',()=>reset());
+$('#q').oninput=render;
 
 /* ---------- accounts ---------- */
 const enc=new TextEncoder();
@@ -305,7 +416,7 @@ function showAuth(){
 async function enter(name){
   user=name;sessionStorage.setItem('tj-user',name);
   $('#auth').hidden=true;$('#app').hidden=false;$('#who').textContent=name;
-  trades=await load();reset();render();
+  trades=await load();reset();render();show(sessionStorage.getItem('tj-view')||'dash');
 }
 $('#aSwitch').onclick=()=>setMode(mode==='in'?'up':'in');
 $('#logout').onclick=()=>{sessionStorage.removeItem('tj-user');showAuth()};
