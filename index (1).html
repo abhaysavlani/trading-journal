@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--panel:#fffefb;--panel2:#f7f5ef;--ink:#17211f;--mute:#6b7773;--line:#e3dfd5;--win:#0b7a6e;--loss:#c2412f;--brass:#b8892b;--glow:rgba(184,137,43,.13);--shadow:0 1px 2px rgba(20,30,28,.05),0 10px 26px -14px rgba(20,30,28,.16);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1113;--panel:#121a1d;--panel2:#0e1517;--ink:#e8efec;--mute:#7f9296;--line:#1f2b2f;--win:#3fd0b8;--loss:#ff7a66;--brass:#e0b45a;--glow:rgba(224,180,90,.11);--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 30px -16px rgba(0,0,0,.8)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:14.5px/1.5 Manrope,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 420px at 88% -80px,var(--glow),transparent 70%),radial-gradient(700px 380px at -5% 0,rgba(63,208,184,.06),transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2{margin:0}
+h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--brass);margin-left:4px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(140deg,var(--brass),var(--win));display:grid;place-items:center}
+.logo::before{content:"";width:9px;height:9px;border-left:2.5px solid var(--bg);border-top:2.5px solid var(--bg);transform:rotate(45deg) translate(1px,1px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 28px;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header button{padding:7px 12px;font-weight:500}
+#who{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-weight:600;font-size:13px}
+#who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--win);margin-right:8px}
+.wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;padding:22px 28px 56px;max-width:1360px;margin:auto;align-items:start}
+aside{position:sticky;top:82px}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;padding:16px 14px 48px}aside{position:static}header{padding:12px 14px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.panel>h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:600;margin-bottom:12px}
+aside .panel>h2{font-size:17px;text-transform:none;letter-spacing:-.01em;color:var(--ink);font-weight:700;margin-bottom:14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+form .full{grid-column:1/-1}
+.sub{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--brass);font-weight:700;padding-top:8px;border-top:1px dashed var(--line)}
+.sub:first-child{border:0;padding-top:0}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:500;color:var(--mute)}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;transition:border-color .15s,box-shadow .15s}
+input[type=number]{font-family:var(--mono);font-size:13.5px}
+input:hover,textarea:hover{border-color:color-mix(in srgb,var(--mute) 45%,var(--line))}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:0;border-color:var(--brass);box-shadow:0 0 0 3px var(--glow)}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+textarea{resize:vertical;min-height:70px}
+input[type=file]{padding:14px;border:1.5px dashed var(--line);background:transparent;cursor:pointer;font-size:12.5px;color:var(--mute)}
+input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:7px;padding:6px 10px;background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
+#prev{max-width:100%;max-height:130px;border-radius:9px;margin-top:8px;border:1px solid var(--line)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 13px;font-weight:600;font-size:13px;transition:transform .08s,border-color .15s,filter .15s}
+button:hover{border-color:var(--mute)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,var(--brass),color-mix(in srgb,var(--brass) 78%,#000));color:#1a1405;border-color:transparent;padding:11px 14px}
+button.primary:hover{filter:brightness(1.08)}
+button.link{border:0;background:none;padding:2px 6px;color:var(--mute);font-weight:500}
+button.link:hover{color:var(--ink);text-decoration:underline}
+button.link[data-del]:hover{color:var(--loss)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.seg label{flex-direction:row;justify-content:center;padding:8px;border-radius:7px;cursor:pointer;color:var(--mute);font-weight:700;font-size:13.5px;transition:.15s}
+.seg input{display:none}
+.seg label:has(input[value=long]:checked){background:var(--win);color:#04130f}
+.seg label:has(input[value=short]:checked){background:var(--loss);color:#1a0603}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{display:flex;flex-direction:column-reverse;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat:first-child{grid-column:span 2;background:linear-gradient(135deg,var(--panel),var(--panel2));border-color:color-mix(in srgb,var(--brass) 38%,var(--line))}
+.stat:first-child b{font-size:34px}
+.stat b{font:600 22px/1.1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:600}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+canvas{width:100%;height:260px;display:block}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+td{font-size:13.5px}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+tr:not(:first-child):hover td{background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.tag,.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;text-transform:capitalize}
+.tag.long{background:color-mix(in srgb,var(--win) 16%,transparent);color:var(--win)}
+.tag.short{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
+.chip{background:var(--panel2);border:1px solid var(--line);font-weight:500}
+.thumb{width:52px;height:34px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid var(--line);transition:transform .15s}
+.thumb:hover{transform:scale(1.08)}
+.note{white-space:normal;max-width:240px;color:var(--mute);font-size:12.5px}
+.empty{color:var(--mute);padding:26px;text-align:center;border:1.5px dashed var(--line);border-radius:12px}
+.authbox{max-width:400px;margin:11vh auto 0;padding:28px}
+.authbox form{grid-template-columns:1fr}
+.authbox h2{font-size:22px;text-transform:none;letter-spacing:-.02em;color:var(--ink);margin:22px 0 14px!important;font-weight:700}
+#aErr{color:var(--loss);margin:0;min-height:1.2em;font-size:13px}
+.authbox .note{margin:16px 0 0;font-size:12px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:8px;max-width:92vw;background:var(--panel)}
+dialog img{max-width:88vw;max-height:84vh;display:block;border-radius:8px}
+dialog::backdrop{background:rgba(5,10,12,.72);backdrop-filter:blur(3px)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:22px 16px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(10px)}
+.add{width:100%}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--mute);font-weight:600;padding:10px 12px;border-radius:10px}
+.nav button:hover{background:var(--panel2);color:var(--ink)}
+.nav button.on{background:color-mix(in srgb,var(--brass) 16%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--brass)}
+.nav svg{width:18px;height:18px;flex:none}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.side-foot button{text-align:left;font-weight:500;color:var(--mute);border-color:transparent;background:none}
+.side-foot button:hover{color:var(--ink);background:var(--panel2)}
+.side-foot #who{align-self:flex-start;margin-bottom:8px}
+.content{padding:30px 34px 60px;max-width:1180px;width:100%;margin:0 auto}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.vh h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.vh p{margin:4px 0 0;color:var(--mute)}
+.vh input{max-width:320px}
+.panel>h3{margin:0 0 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.grid2 .panel{margin:0}
+.bar{display:grid;grid-template-columns:96px 1fr 96px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.bar small{color:var(--mute);margin-left:4px}
+.bar .t{height:10px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}
+.bar .t i{position:absolute;top:0;bottom:0;left:0;border-radius:6px}
+.bar .v{text-align:right;font-family:var(--mono);font-size:12.5px}
+.between{justify-content:space-between}
+#formTitle{font-size:18px;font-weight:700;letter-spacing:-.01em}
+#formDlg{color:var(--ink);padding:0;width:min(520px,94vw);max-height:92vh;overflow:auto;border-radius:16px}
+#formDlg .panel{margin:0;border:0;box-shadow:none;background:transparent}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.nav{flex-direction:row}.side-foot{margin:0;flex-direction:row;flex-wrap:wrap}.add{width:auto}.content{padding:18px 14px 48px}}
+.hint{font-size:12px;color:var(--mute);margin-top:-4px}
+</style>
+</head>
+<body>
+<section id="auth" hidden>
+  <div class="panel authbox">
+    <div class="brand"><span class="logo"></span><h1>Trade<em>Journal</em></h1></div>
+    <h2 id="aTitle" style="margin-top:14px">Sign in</h2>
+    <form id="authForm">
+      <label>Username<input id="aUser" autocomplete="username" required></label>
+      <label>Password<input id="aPw" type="password" autocomplete="current-password" required></label>
+      <label id="aPw2L" hidden>Confirm password<input id="aPw2" type="password" autocomplete="new-password"></label>
+      <p id="aErr" role="alert"></p>
+      <button class="primary" id="aGo" type="submit">Sign in</button>
+      <button class="link" id="aSwitch" type="button"></button>
+    </form>
+    <p class="note">Accounts live in this browser only. Each account keeps its own trades, and there is no password recovery.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+<div class="shell">
+  <nav class="side">
+    <div class="brand"><span class="logo"></span><h1>Trade<em>Journal</em></h1></div>
+    <button class="primary add" id="addBtn" type="button">+ Log trade</button>
+    <div class="nav" id="nav">
+      <button type="button" data-v="dash" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+      <button type="button" data-v="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trades</button>
+      <button type="button" data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
+    </div>
+    <div class="side-foot">
+      <span id="who"></span>
+      <button id="exCsv" type="button">Export CSV</button>
+      <button id="exJson" type="button">Back up</button>
+      <button id="imBtn" type="button">Restore</button>
+      <input type="file" id="imFile" accept=".json" hidden>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </nav>
+  <main class="content">
+    <section class="view" id="v-dash">
+      <div class="vh"><div><h2>Dashboard</h2><p>How your account is doing</p></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="panel"><h3>Equity curve</h3><canvas id="chart"></canvas></div>
+      <div class="panel"><h3>Recent trades</h3><div class="scroll" id="recent"></div></div>
+    </section>
+    <section class="view" id="v-trades" hidden>
+      <div class="vh"><div><h2>Trades</h2><p>Every trade you have logged</p></div><input id="q" placeholder="Search symbol, setup or notes"></div>
+      <div class="panel"><div class="scroll" id="list"></div></div>
+    </section>
+    <section class="view" id="v-ana" hidden>
+      <div class="vh"><div><h2>Analytics</h2><p>Find out what is working</p></div></div>
+      <div class="panel"><h3>By setup</h3><div class="scroll" id="bySetup"></div></div>
+      <div class="grid2">
+        <div class="panel"><h3>By weekday</h3><div id="byDay"></div></div>
+        <div class="panel"><h3>Long vs short</h3><div id="bySide"></div></div>
+        <div class="panel"><h3>By symbol</h3><div id="bySym"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<dialog id="formDlg"><div class="panel">
+  <div class="row between" style="margin-bottom:14px"><h2 id="formTitle">Log a trade</h2><button type="button" class="link" id="closeForm">Close</button></div>
+  <form id="f">
+        <div class="sub full">Trade</div>
+        <label>Date<input type="date" id="date" required></label>
+        <label>Symbol<input id="symbol" value="XAUUSD" required></label>
+        <div class="seg full">
+          <label><input type="radio" name="dir" value="long" checked>Long</label>
+          <label><input type="radio" name="dir" value="short">Short</label>
+        </div>
+        <div class="hint full" id="dirHint" hidden></div>
+        <div class="sub full">Prices</div>
+        <label>Entry<input type="number" step="any" id="entry" required></label>
+        <label>Exit<input type="number" step="any" id="exit" required></label>
+        <label>Stop loss<input type="number" step="any" id="sl"></label>
+        <label>Size (units)<input type="number" step="any" id="size" value="1" required></label>
+        <label>Fees<input type="number" step="any" id="fees" value="0"></label>
+        <div class="sub full">Context</div>
+        <label class="full">Setup<input id="setup" list="setups" placeholder="e.g. LVN retest"></label>
+        <datalist id="setups"></datalist>
+        <label class="full">Notes<textarea id="notes" placeholder="What did you see, and what would you change?"></textarea></label>
+        <label class="full">Screenshot (choose a file or paste with Ctrl+V)
+          <input type="file" id="img" accept="image/*">
+          <img id="prev" alt="" hidden>
+        </label>
+        <div class="row full">
+          <button class="primary" type="submit" id="saveBtn">Save trade</button>
+          <button type="button" id="cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+</div></dialog>
+
+<dialog id="dlg"><img id="big" alt="Trade screenshot"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let trades=[],editing=null,img=null;
+
+/* ---------- storage (IndexedDB) ---------- */
+const openDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('trade-journal',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const kvGet=async k=>{try{const db=await openDb();return await new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)})}catch(e){return undefined}};
+const kvSet=async(k,v)=>{try{const db=await openDb();await new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});return true}catch(e){return false}};
+const kvDel=async k=>{try{const db=await openDb();await new Promise(ok=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=ok;tx.onerror=ok})}catch(e){}};
+let user=null;
+async function load(){return(await kvGet('trades:'+user))||[]}
+async function save(){if(!await kvSet('trades:'+user,trades))toast('Could not save to this browser')}
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>(n<0?'-':'')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const cls=n=>n>0?'pos':n<0?'neg':'';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+function calc(t){
+  const d=t.dir==='long'?t.exit-t.entry:t.entry-t.exit;
+  const risk=t.sl?Math.abs(t.entry-t.sl):0;
+  return{pnl:d*t.size-(t.fees||0),r:risk?d/risk:null};
+}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(file)})}
+async function setImg(file){if(!file)return;img=await shrink(file);$('#prev').src=img;$('#prev').hidden=false}
+
+/* ---------- stats ---------- */
+function stats(){
+  const s=[...trades].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).map(t=>({...t,...calc(t)}));
+  const n=s.length;
+  const wins=s.filter(t=>t.pnl>0),losses=s.filter(t=>t.pnl<0);
+  const net=s.reduce((a,t)=>a+t.pnl,0);
+  const gp=wins.reduce((a,t)=>a+t.pnl,0),gl=Math.abs(losses.reduce((a,t)=>a+t.pnl,0));
+  const rs=s.filter(t=>t.r!==null);
+  let eq=0,peak=0,dd=0;const curve=[0];
+  s.forEach(t=>{eq+=t.pnl;curve.push(eq);peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)});
+  return{s,n,net,wr:n?wins.length/n:0,pf:gl?gp/gl:(gp?Infinity:0),avgR:rs.length?rs.reduce((a,t)=>a+t.r,0)/rs.length:null,exp:n?net/n:0,dd,curve};
+}
+
+/* ---------- render ---------- */
+function render(){
+  const st=stats();
+  const box=(v,l,c='')=>`<div class="stat"><b class="${c}">${v}</b><span>${l}</span></div>`;
+  $('#stats').innerHTML=
+    box(fmt(st.net),'Net P&L',cls(st.net))+box(st.n,'Trades')+
+    box(st.n?(st.wr*100).toFixed(0)+'%':'–','Win rate')+
+    box(st.avgR===null?'–':fmt(st.avgR)+'R','Average R')+
+    box(st.pf===Infinity?'∞':st.n?fmt(st.pf):'–','Profit factor')+
+    box(fmt(st.exp),'Per trade',cls(st.exp))+
+    box(fmt(-st.dd),'Max drawdown',st.dd?'neg':'');
+
+  // setups
+  const g={};st.s.forEach(t=>{const k=t.setup||'(none)';(g[k]=g[k]||[]).push(t)});
+  const keys=Object.keys(g).sort((a,b)=>g[b].reduce((x,t)=>x+t.pnl,0)-g[a].reduce((x,t)=>x+t.pnl,0));
+  $('#bySetup').innerHTML=keys.length?`<table><tr><th>Setup</th><th class="n">Trades</th><th class="n">Win rate</th><th class="n">Net P&L</th></tr>${keys.map(k=>{
+    const a=g[k],net=a.reduce((x,t)=>x+t.pnl,0);
+    return`<tr><td>${esc(k)}</td><td class="n">${a.length}</td><td class="n">${(a.filter(t=>t.pnl>0).length/a.length*100).toFixed(0)}%</td><td class="n ${cls(net)}">${fmt(net)}</td></tr>`}).join('')}</table>`:'<div class="empty">Tag trades with a setup to compare them here.</div>';
+  $('#setups').innerHTML=Object.keys(g).filter(k=>k!=='(none)').map(k=>`<option value="${esc(k)}">`).join('');
+
+  // trades
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=[...st.s].reverse().filter(t=>!q||(t.symbol+' '+t.setup+' '+t.notes).toLowerCase().includes(q));
+  $('#list').innerHTML=rows.length?`<table><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">R</th><th class="n">P&L</th><th>Setup</th><th>Shot</th><th>Notes</th><th></th></tr>${rows.map(t=>`<tr>
+    <td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td><span class="tag ${t.dir}">${t.dir}</span></td>
+    <td class="n">${fmt(t.entry)}</td><td class="n">${fmt(t.exit)}</td>
+    <td class="n">${t.r===null?'–':fmt(t.r)}</td><td class="n ${cls(t.pnl)}">${fmt(t.pnl)}</td>
+    <td>${t.setup?`<span class="chip">${esc(t.setup)}</span>`:''}</td>
+    <td>${t.img?`<img class="thumb" src="${t.img}" data-id="${t.id}" alt="Screenshot">`:''}</td>
+    <td class="note">${esc(t.notes)}</td>
+    <td><button class="link" data-edit="${t.id}">Edit</button><button class="link" data-del="${t.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="empty">No trades yet, or none match your search. Click Log trade to add one.</div>';
+
+  const last=[...st.s].reverse().slice(0,6);
+  $('#recent').innerHTML=last.length?`<table>${last.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td><span class="tag ${t.dir}">${t.dir}</span></td><td class="n ${cls(t.pnl)}">${fmt(t.pnl)}</td></tr>`).join('')}</table>`:'<div class="empty">Your latest trades will show up here.</div>';
+  const bars=(id,g)=>{const ks=Object.keys(g),mx=Math.max(1,...ks.map(k=>Math.abs(g[k].reduce((a,t)=>a+t.pnl,0))));
+    $(id).innerHTML=ks.length?ks.map(k=>{const a=g[k],net=a.reduce((x,t)=>x+t.pnl,0);return`<div class="bar"><span>${esc(k)}<small>${a.length}</small></span><div class="t"><i style="width:${Math.abs(net)/mx*100}%;background:var(--${net>=0?'win':'loss'})"></i></div><span class="v ${cls(net)}">${fmt(net)}</span></div>`}).join(''):'<div class="empty">No data yet.</div>'};
+  const by=f=>{const g={};st.s.forEach(t=>{const k=f(t);(g[k]=g[k]||[]).push(t)});return g};
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dg=by(t=>days[new Date(t.date+'T00:00:00').getDay()]);
+  bars('#byDay',Object.fromEntries(days.filter(d=>dg[d]).map(d=>[d,dg[d]])));
+  bars('#bySide',by(t=>t.dir));
+  bars('#bySym',by(t=>t.symbol));
+  drawChart(st.curve);
+}
+
+function drawChart(c){
+  const cv=$('#chart'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(!w)return;cv.width=w*dpr;cv.height=h*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
+  const pad={l:56,r:12,t:10,b:20};
+  const min=Math.min(0,...c),max=Math.max(0,...c),span=(max-min)||1;
+  const X=i=>pad.l+(c.length>1?i/(c.length-1):0)*(w-pad.l-pad.r);
+  const Y=v=>pad.t+(1-(v-min)/span)*(h-pad.t-pad.b);
+  x.font='12px ui-sans-serif,system-ui,sans-serif';x.fillStyle=col('--mute');x.strokeStyle=col('--line');x.textAlign='right';
+  for(let i=0;i<=4;i++){const v=min+span*i/4,y=Y(v);x.beginPath();x.moveTo(pad.l,y);x.lineTo(w-pad.r,y);x.stroke();x.fillText(fmt(v,0),pad.l-6,y+4)}
+  x.strokeStyle=col('--mute');x.setLineDash([4,4]);x.beginPath();x.moveTo(pad.l,Y(0));x.lineTo(w-pad.r,Y(0));x.stroke();x.setLineDash([]);
+  if(c.length<2){x.textAlign='center';x.fillText('Log a trade to start the curve',w/2,h/2);return}
+  const up=c[c.length-1]>=0,line=col(up?'--win':'--loss');
+  x.beginPath();c.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
+  x.strokeStyle=line;x.lineWidth=2;x.stroke();
+  x.lineTo(X(c.length-1),Y(0));x.lineTo(X(0),Y(0));x.closePath();x.globalAlpha=.12;x.fillStyle=line;x.fill();x.globalAlpha=1;
+}
+
+/* ---------- form ---------- */
+function reset(){
+  editing=null;img=null;$('#f').reset();
+  $('#date').value=new Date().toISOString().slice(0,10);
+  $('#prev').hidden=true;$('#cancel').hidden=true;$('#dirHint').hidden=true;
+  $('#formTitle').textContent='Log a trade';$('#saveBtn').textContent='Save trade';
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const t={id:editing||Date.now(),date:$('#date').value,symbol:$('#symbol').value.trim().toUpperCase(),
+    dir:document.querySelector('[name=dir]:checked').value,
+    entry:+$('#entry').value,exit:+$('#exit').value,sl:$('#sl').value?+$('#sl').value:null,
+    size:+$('#size').value,fees:+$('#fees').value||0,setup:$('#setup').value.trim(),notes:$('#notes').value.trim(),img};
+  trades=editing?trades.map(o=>o.id===editing?t:o):[...trades,t];
+  await save();const was=editing;reset();$('#formDlg').close();render();toast(was?'Trade updated':'Trade saved');
+});
+$('#cancel').onclick=()=>$('#formDlg').close();
+$('#img').onchange=e=>setImg(e.target.files[0]);
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it&&$('#formDlg').open){setImg(it.getAsFile());toast('Screenshot pasted')}});
+
+$('#list').addEventListener('click',async e=>{
+  const d=e.target.dataset;
+  if(d.del&&confirm('Delete this trade?')){trades=trades.filter(t=>t.id!=d.del);await save();render()}
+  if(d.edit){
+    const t=trades.find(t=>t.id==d.edit);editing=t.id;img=t.img||null;
+    $('#date').value=t.date;$('#symbol').value=t.symbol;
+    document.querySelector(`[name=dir][value=${t.dir}]`).checked=true;
+    $('#entry').value=t.entry;$('#exit').value=t.exit;$('#sl').value=t.sl??'';
+    $('#size').value=t.size;$('#fees').value=t.fees;$('#setup').value=t.setup;$('#notes').value=t.notes;
+    $('#prev').src=img||'';$('#prev').hidden=!img;
+    $('#cancel').hidden=false;$('#formTitle').textContent='Edit trade';$('#saveBtn').textContent='Update trade';
+    openForm();
+  }
+  if(e.target.classList.contains('thumb')){$('#big').src=e.target.src;$('#dlg').showModal()}
+});
+$('#dlg').addEventListener('click',()=>$('#dlg').close());
+
+/* ---------- export / import ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('#exJson').onclick=()=>download('trade-journal-backup.json',JSON.stringify(trades),'application/json');
+$('#exCsv').onclick=()=>{
+  const h=['date','symbol','side','entry','exit','stop','size','fees','pnl','r','setup','notes'];
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=stats().s.map(t=>[t.date,t.symbol,t.dir,t.entry,t.exit,t.sl??'',t.size,t.fees,t.pnl.toFixed(2),t.r===null?'':t.r.toFixed(2),t.setup,t.notes].map(q).join(','));
+  download('trades.csv',[h.join(','),...rows].join('\n'),'text/csv');
+};
+$('#imBtn').onclick=()=>$('#imFile').click();
+$('#imFile').onchange=async e=>{
+  try{const data=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(data))throw 0;
+    if(confirm(`Replace current journal with ${data.length} trades from the backup?`)){trades=data;await save();render();toast('Backup restored')}
+  }catch(err){toast('That file is not a valid backup')}
+  e.target.value='';
+};
+
+/* ---------- auto long/short from stop loss ---------- */
+function autoDir(){
+  const e=parseFloat($('#entry').value),sl=parseFloat($('#sl').value),h=$('#dirHint');
+  if(isNaN(e)||isNaN(sl)||e===sl){h.hidden=true;return}
+  const d=sl<e?'long':'short';
+  document.querySelector(`[name=dir][value=${d}]`).checked=true;
+  h.textContent=`Stop loss is ${sl<e?'below':'above'} entry, so this is set as a ${d} trade.`;h.hidden=false;
+}
+$('#entry').addEventListener('input',autoDir);
+$('#sl').addEventListener('input',autoDir);
+
+/* ---------- views ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  sessionStorage.setItem('tj-view',v);
+  if(v==='dash')drawChart(stats().curve);
+  scrollTo(0,0);
+}
+const openForm=()=>$('#formDlg').showModal();
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('#addBtn').onclick=()=>{reset();openForm()};
+$('#closeForm').onclick=()=>$('#formDlg').close();
+$('#formDlg').addEventListener('close',()=>reset());
+$('#q').oninput=render;
+
+/* ---------- accounts ---------- */
+const enc=new TextEncoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPw(pw,salt){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));
+}
+let mode='in';
+const authErr=m=>{$('#aErr').textContent=m};
+function setMode(m){
+  mode=m;authErr('');
+  $('#aTitle').textContent=m==='in'?'Sign in':'Create account';
+  $('#aGo').textContent=m==='in'?'Sign in':'Create account';
+  $('#aSwitch').textContent=m==='in'?'New here? Create an account':'Already have an account? Sign in';
+  $('#aPw2L').hidden=m==='in';
+  $('#aPw').autocomplete=m==='in'?'current-password':'new-password';
+}
+function showAuth(){
+  user=null;trades=[];$('#app').hidden=true;$('#auth').hidden=false;
+  $('#authForm').reset();setMode('in');$('#aUser').focus();
+}
+async function enter(name){
+  user=name;sessionStorage.setItem('tj-user',name);
+  $('#auth').hidden=true;$('#app').hidden=false;$('#who').textContent=name;
+  trades=await load();reset();render();show(sessionStorage.getItem('tj-view')||'dash');
+}
+$('#aSwitch').onclick=()=>setMode(mode==='in'?'up':'in');
+$('#logout').onclick=()=>{sessionStorage.removeItem('tj-user');showAuth()};
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();authErr('');
+  if(!crypto.subtle)return authErr('Sign-in needs https or a local file. Open the page from GitHub Pages or from your computer.');
+  const name=$('#aUser').value.trim().toLowerCase(),pw=$('#aPw').value;
+  const users=(await kvGet('users'))||{};
+  if(mode==='up'){
+    if(!/^[a-z0-9_.-]{3,20}$/.test(name))return authErr('Username: 3 to 20 letters, numbers, dot, dash or underscore.');
+    if(pw.length<8)return authErr('Password must be at least 8 characters.');
+    if(pw!==$('#aPw2').value)return authErr('The two passwords do not match.');
+    if(users[name])return authErr('That username is taken. Pick another one.');
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const firstAccount=!Object.keys(users).length;
+    users[name]={salt:b64(salt),hash:await hashPw(pw,salt)};
+    if(!await kvSet('users',users))return authErr('Could not save the account in this browser.');
+    const old=firstAccount?await kvGet('trades'):null;  // trades logged before accounts existed
+    if(old&&old.length){await kvSet('trades:'+name,old);await kvDel('trades')}
+  }else{
+    const u=users[name];
+    if(!u||await hashPw(pw,unb64(u.salt))!==u.hash)return authErr('Wrong username or password.');
+  }
+  enter(name);
+});
+
+/* ---------- init ---------- */
+addEventListener('resize',()=>{if(user)drawChart(stats().curve)});
+(async()=>{
+  const users=(await kvGet('users'))||{},s=sessionStorage.getItem('tj-user');
+  if(s&&users[s])enter(s);else{showAuth();if(!Object.keys(users).length)setMode('up')}
+})();
+</script>
+</body>
+</html>
